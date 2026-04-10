@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { fetchSuggestions, type Suggestion } from './api';
 
-const EXAMPLES = ['aut', 'graph', 'comp', 'dyn', 'type'];
-
 function highlightMatch(text: string, query: string) {
   if (!query.trim()) {
     return <>{text}</>;
@@ -123,12 +121,8 @@ export default function App() {
 
   return (
     <main className="page-shell">
-      <section className="search-card">
+      <section className="search-shell">
         <div className="brand">autocomplete</div>
-        <h1>Google-style search suggestions in Go + TypeScript</h1>
-        <p className="subtitle">
-          Start typing to fetch ranked completions from the Go backend.
-        </p>
 
         <div className={`search-box ${isOpen ? 'search-box-open' : ''}`}>
           <input
@@ -136,20 +130,9 @@ export default function App() {
             onChange={(event) => setQuery(event.target.value)}
             onFocus={() => setIsOpen(suggestions.length > 0 || Boolean(error))}
             onKeyDown={handleKeyDown}
-            placeholder="Search topics, docs, products, or commands"
+            placeholder="Search"
             aria-label="Search"
           />
-          <button type="button" onClick={() => setQuery('')} aria-label="Clear search">
-            Clear
-          </button>
-        </div>
-
-        <div className="example-row">
-          {EXAMPLES.map((example) => (
-            <button key={example} type="button" className="example-chip" onClick={() => setQuery(example)}>
-              {example}
-            </button>
-          ))}
         </div>
 
         {(loading || isOpen) && (
@@ -172,8 +155,7 @@ export default function App() {
                         commitSuggestion(item.text);
                       }}
                     >
-                      <span>{highlightMatch(item.text, query)}</span>
-                      <span className="meta">score {item.score}</span>
+                      {highlightMatch(item.text, query)}
                     </button>
                   </li>
                 ))}
