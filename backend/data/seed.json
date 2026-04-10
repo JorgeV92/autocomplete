@@ -1,0 +1,92 @@
+[
+  {
+    "text": "algorithms",
+    "frequency": 92,
+    "last_seen": "2026-04-08T18:10:00Z"
+  },
+  {
+    "text": "autocomplete",
+    "frequency": 110,
+    "last_seen": "2026-04-10T08:30:00Z"
+  },
+  {
+    "text": "autocomplete api",
+    "frequency": 72,
+    "last_seen": "2026-04-09T09:15:00Z"
+  },
+  {
+    "text": "autocomplete engine",
+    "frequency": 95,
+    "last_seen": "2026-04-10T06:30:00Z"
+  },
+  {
+    "text": "autocomplete in go",
+    "frequency": 66,
+    "last_seen": "2026-04-09T22:00:00Z"
+  },
+  {
+    "text": "autocomplete in typescript",
+    "frequency": 63,
+    "last_seen": "2026-04-09T19:40:00Z"
+  },
+  {
+    "text": "binary search",
+    "frequency": 104,
+    "last_seen": "2026-04-02T12:00:00Z"
+  },
+  {
+    "text": "compiler design",
+    "frequency": 80,
+    "last_seen": "2026-03-31T12:00:00Z"
+  },
+  {
+    "text": "competitive programming",
+    "frequency": 97,
+    "last_seen": "2026-04-07T14:10:00Z"
+  },
+  {
+    "text": "data structures",
+    "frequency": 88,
+    "last_seen": "2026-04-04T09:00:00Z"
+  },
+  {
+    "text": "dynamic programming",
+    "frequency": 108,
+    "last_seen": "2026-04-09T07:00:00Z"
+  },
+  {
+    "text": "graph algorithms",
+    "frequency": 101,
+    "last_seen": "2026-04-10T05:20:00Z"
+  },
+  {
+    "text": "graph traversal",
+    "frequency": 62,
+    "last_seen": "2026-04-01T15:00:00Z"
+  },
+  {
+    "text": "google search suggestions",
+    "frequency": 75,
+    "last_seen": "2026-04-10T04:10:00Z"
+  },
+  {
+    "text": "react search bar",
+    "frequency": 58,
+    "last_seen": "2026-04-08T09:45:00Z"
+  },
+  {
+    "text": "system design",
+    "frequency": 77,
+    "last_seen": "2026-04-07T08:00:00Z"
+  },
+  {
+    "text": "trie data structure",
+    "frequency": 70,
+    "last_seen": "2026-04-02T11:40:00Z"
+  },
+  {
+    "text": "typescript frontend",
+    "frequency": 69,
+    "last_seen": "2026-04-08T18:30:00Z"
+  }
+]
