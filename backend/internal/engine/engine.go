@@ -41,7 +41,7 @@ func New() *Engine {
 	return &Engine{root: &node{children: make(map[rune]*node)}}
 }
 
-func LoadFromFile(path string) (*Engine, error) {
+func LoadSuggestionsFromFile(path string) ([]Suggestion, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, fmt.Errorf("read data file: %w", err)
@@ -50,6 +50,15 @@ func LoadFromFile(path string) (*Engine, error) {
 	var suggestions []Suggestion
 	if err := json.Unmarshal(data, &suggestions); err != nil {
 		return nil, fmt.Errorf("decode suggestions: %w", err)
+	}
+
+	return suggestions, nil
+}
+
+func LoadFromFile(path string) (*Engine, error) {
+	suggestions, err := LoadSuggestionsFromFile(path)
+	if err != nil {
+		return nil, err
 	}
 
 	eng := New()

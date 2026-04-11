@@ -1,16 +1,17 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"log"
 	"net/http"
 	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/yourname/autocomplete/backend/internal/engine"
+	"github.com/yourname/autocomplete/backend/internal/store"
 )
 
 type suggestResponse struct {
@@ -20,12 +21,42 @@ type suggestResponse struct {
 }
 
 func main() {
+	ctx := context.Background()
 	port := getenv("PORT", "8080")
-	dataFile := getenv("DATA_FILE", filepath.Join("data", "seed.json"))
+	databaseURL := getenv("DATABASE_URL", "postgres://postgres:postgres@localhost:5432/autocomplete?sslmode=disable")
+	seedFile := getenv("SEED_FILE", "data/seed.json")
 
-	eng, err := engine.LoadFromFile(dataFile)
+	postgresStore, err := store.Open(ctx, databaseURL)
 	if err != nil {
-		log.Fatalf("failed to load autocomplete data: %v", err)
+		log.Fatalf("failed to connect to postgres: %v", err)
+	}
+	defer postgresStore.Close()
+
+	if err := postgresStore.EnsureSchema(ctx); err != nil {
+		log.Fatalf("failed to prepare database schema: %v", err)
+	}
+
+	count, err := postgresStore.CountSuggestions(ctx)
+	if err != nil {
+		log.Fatalf("failed to count suggestions: %v", err)
+	}
+
+	if count == 0 {
+		seeded, err := postgresStore.SeedFromFile(ctx, seedFile)
+		if err != nil {
+			log.Fatalf("failed to seed postgres from %s: %v", seedFile, err)
+		}
+		log.Printf("seeded %d suggestions into postgres from %s", seeded, seedFile)
+	}
+
+	suggestions, err := postgresStore.LoadSuggestions(ctx)
+	if err != nil {
+		log.Fatalf("failed to load suggestions from postgres: %v", err)
+	}
+
+	eng := engine.New()
+	if err := eng.Build(suggestions); err != nil {
+		log.Fatalf("failed to build autocomplete engine: %v", err)
 	}
 
 	mux := http.NewServeMux()
@@ -54,7 +85,7 @@ func main() {
 	})
 
 	handler := withCORS(loggingMiddleware(mux))
-	log.Printf("autocomplete backend listening on http://localhost:%s", port)
+	log.Printf("autocomplete backend listening on http://localhost:%s using postgres", port)
 	if err := http.ListenAndServe(":"+port, handler); err != nil {
 		log.Fatalf("server error: %v", err)
 	}
