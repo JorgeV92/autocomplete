@@ -41,12 +41,14 @@ func main() {
 		log.Fatalf("failed to count suggestions: %v", err)
 	}
 
-	if count == 0 {
-		seeded, err := postgresStore.SeedFromFile(ctx, seedFile)
-		if err != nil {
+	seeded, err := postgresStore.SeedFromFile(ctx, seedFile)
+	if err != nil {
+		if count == 0 {
 			log.Fatalf("failed to seed postgres from %s: %v", seedFile, err)
 		}
-		log.Printf("seeded %d suggestions into postgres from %s", seeded, seedFile)
+		log.Printf("warning: could not sync curated suggestions from %s: %v", seedFile, err)
+	} else {
+		log.Printf("synced %d curated suggestions from %s", seeded, seedFile)
 	}
 
 	suggestions, err := postgresStore.LoadSuggestions(ctx)

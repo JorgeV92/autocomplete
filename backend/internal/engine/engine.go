@@ -17,6 +17,7 @@ type Suggestion struct {
 	Text      string    `json:"text"`
 	Frequency int       `json:"frequency"`
 	LastSeen  time.Time `json:"last_seen"`
+	URL       string    `json:"url"`
 }
 
 type Result struct {
@@ -24,6 +25,7 @@ type Result struct {
 	Score     int       `json:"score"`
 	Frequency int       `json:"frequency"`
 	LastSeen  time.Time `json:"last_seen"`
+	URL       string    `json:"url"`
 }
 
 type node struct {
@@ -145,6 +147,7 @@ func (e *Engine) Suggest(query string, limit int) []Result {
 			Score:     rank(query, s),
 			Frequency: s.Frequency,
 			LastSeen:  s.LastSeen,
+			URL:       s.URL,
 		})
 	}
 

@@ -2,7 +2,9 @@
 
 A text autocomplete suggestion search inspired by the Google search bar.
 
-The frontend is a small React app and the backend is a Go service that now loads suggestion data from PostgreSQL. On first startup, the backend seeds the database from `backend/data/seed.json` when the `suggestions` table is empty.
+The frontend is a small React app and the backend is a Go service that loads suggestion data from PostgreSQL. Suggestions now carry direct Wikipedia URLs, so clicking a result opens the relevant computer science or mathematics page in a new tab.
+
+## Run locally
 
 ### 1. Start PostgreSQL
 
@@ -48,22 +50,24 @@ The frontend runs on `http://localhost:5173`.
 ## How the data works
 
 - PostgreSQL is now the source of truth for suggestions.
-- On backend startup, the app creates the `suggestions` table if it does not exist.
-- If the table is empty, the backend seeds it from `backend/data/seed.json`.
-- After that, adding or updating suggestions should be done in PostgreSQL rather than by editing the JSON file.
+- On backend startup, the app creates the `suggestions` table if it does not exist and adds a `url` column if needed.
+- On every backend startup, the app syncs the curated starter topics from `backend/data/seed.json` into PostgreSQL.
+- The seed file includes direct Wikipedia links for relevant computer science and mathematics topics.
+- Clicking a suggestion in the frontend opens that topic's Wikipedia page in a new tab.
+- Adding or updating suggestions after that should usually be done in PostgreSQL rather than by editing the JSON file.
 
 ### Example: add a suggestion with psql
 
 ```bash
 psql "postgres://postgres:postgres@localhost:5432/autocomplete?sslmode=disable" \
-  -c "INSERT INTO suggestions (text, frequency, last_seen) VALUES ('postgres autocomplete', 80, NOW()) ON CONFLICT (text) DO UPDATE SET frequency = EXCLUDED.frequency, last_seen = EXCLUDED.last_seen;"
+  -c "INSERT INTO suggestions (text, frequency, last_seen, url) VALUES ('bayes theorem', 80, NOW(), 'https://en.wikipedia.org/wiki/Bayes%27_theorem') ON CONFLICT (text) DO UPDATE SET frequency = EXCLUDED.frequency, last_seen = EXCLUDED.last_seen, url = EXCLUDED.url;"
 ```
 
 ### Example: inspect the stored suggestions
 
 ```bash
 psql "postgres://postgres:postgres@localhost:5432/autocomplete?sslmode=disable" \
-  -c "SELECT text, frequency, last_seen FROM suggestions ORDER BY frequency DESC LIMIT 10;"
+  -c "SELECT text, frequency, last_seen, url FROM suggestions ORDER BY frequency DESC LIMIT 10;"
 ```
 
 ## Test the app
@@ -85,6 +89,7 @@ curl "http://localhost:8080/api/suggest?q=aut&limit=8"
 - Open `http://localhost:5173`
 - Type prefixes like `aut`, `graph`, or `comp`
 - Confirm suggestions appear below the search field
+- Click a suggestion and confirm it opens the matching Wikipedia page
 
 ## Development checks
 
@@ -105,6 +110,6 @@ npm run build
 ## Environment variables
 
 - `DATABASE_URL`: PostgreSQL connection string for the backend
-- `SEED_FILE`: JSON file used only for first-time database seeding
+- `SEED_FILE`: JSON file used to sync the curated starter suggestions into PostgreSQL on backend startup
 - `PORT`: backend HTTP port
 - `VITE_API_BASE_URL`: optional frontend override for the backend URL

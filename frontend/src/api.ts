@@ -3,6 +3,7 @@ export type Suggestion = {
   score: number;
   frequency: number;
   last_seen: string;
+  url: string;
 };
 
 export type SuggestResponse = {

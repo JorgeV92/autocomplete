@@ -84,10 +84,14 @@ export default function App() {
     return suggestions[selectedIndex];
   }, [selectedIndex, suggestions]);
 
-  function commitSuggestion(value: string) {
-    setQuery(value);
+  function commitSuggestion(suggestion: Suggestion) {
+    setQuery(suggestion.text);
     setIsOpen(false);
     setSelectedIndex(-1);
+
+    if (suggestion.url) {
+      window.open(suggestion.url, '_blank', 'noopener,noreferrer');
+    }
   }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
@@ -109,7 +113,7 @@ export default function App() {
 
     if (event.key === 'Enter' && activeSuggestion) {
       event.preventDefault();
-      commitSuggestion(activeSuggestion.text);
+      commitSuggestion(activeSuggestion);
       return;
     }
 
@@ -152,7 +156,7 @@ export default function App() {
                       onMouseEnter={() => setSelectedIndex(index)}
                       onMouseDown={(event) => {
                         event.preventDefault();
-                        commitSuggestion(item.text);
+                        commitSuggestion(item);
                       }}
                     >
                       {highlightMatch(item.text, query)}

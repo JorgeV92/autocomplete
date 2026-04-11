@@ -42,8 +42,12 @@ func (s *PostgresStore) EnsureSchema(ctx context.Context) error {
 CREATE TABLE IF NOT EXISTS suggestions (
   text TEXT PRIMARY KEY,
   frequency INTEGER NOT NULL DEFAULT 0 CHECK (frequency >= 0),
-  last_seen TIMESTAMPTZ NOT NULL
+  last_seen TIMESTAMPTZ NOT NULL,
+  url TEXT NOT NULL DEFAULT ''
 );
+
+ALTER TABLE suggestions
+  ADD COLUMN IF NOT EXISTS url TEXT NOT NULL DEFAULT '';
 
 CREATE INDEX IF NOT EXISTS suggestions_last_seen_idx
   ON suggestions (last_seen DESC);
@@ -85,11 +89,15 @@ func (s *PostgresStore) SeedSuggestions(ctx context.Context, suggestions []engin
 	}
 
 	stmt, err := tx.PrepareContext(ctx, `
-INSERT INTO suggestions (text, frequency, last_seen)
-VALUES ($1, $2, $3)
+INSERT INTO suggestions (text, frequency, last_seen, url)
+VALUES ($1, $2, $3, $4)
 ON CONFLICT (text) DO UPDATE
-SET frequency = EXCLUDED.frequency,
-    last_seen = EXCLUDED.last_seen
+SET frequency = GREATEST(suggestions.frequency, EXCLUDED.frequency),
+    last_seen = GREATEST(suggestions.last_seen, EXCLUDED.last_seen),
+    url = CASE
+      WHEN EXCLUDED.url <> '' THEN EXCLUDED.url
+      ELSE suggestions.url
+    END
 `)
 	if err != nil {
 		tx.Rollback()
@@ -103,6 +111,7 @@ SET frequency = EXCLUDED.frequency,
 			suggestion.Text,
 			suggestion.Frequency,
 			suggestion.LastSeen,
+			suggestion.URL,
 		); err != nil {
 			tx.Rollback()
 			return 0, fmt.Errorf("seed suggestion %q: %w", suggestion.Text, err)
@@ -119,6 +128,7 @@ SET frequency = EXCLUDED.frequency,
 func (s *PostgresStore) LoadSuggestions(ctx context.Context) ([]engine.Suggestion, error) {
 	rows, err := s.db.QueryContext(ctx, `
 SELECT text, frequency, last_seen
+     , url
 FROM suggestions
 ORDER BY text ASC
 `)
@@ -130,7 +140,7 @@ ORDER BY text ASC
 	suggestions := make([]engine.Suggestion, 0)
 	for rows.Next() {
 		var suggestion engine.Suggestion
-		if err := rows.Scan(&suggestion.Text, &suggestion.Frequency, &suggestion.LastSeen); err != nil {
+		if err := rows.Scan(&suggestion.Text, &suggestion.Frequency, &suggestion.LastSeen, &suggestion.URL); err != nil {
 			return nil, fmt.Errorf("scan suggestion: %w", err)
 		}
 		suggestions = append(suggestions, suggestion)
@@ -162,6 +172,7 @@ func normalizeSuggestions(suggestions []engine.Suggestion) []engine.Suggestion {
 		}
 
 		suggestion.Text = text
+		suggestion.URL = strings.TrimSpace(suggestion.URL)
 		normalized = append(normalized, suggestion)
 	}
 
